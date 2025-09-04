@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Pokizaga Bagʻishlangan Sevgi Kitobi</title>
+  <meta name="viewport" content="width=360, initial-scale=1.0, user-scalable=no">
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(120deg, #f5e6ff 0%, #d5e6ff 100%);
+      font-family: 'Georgia', serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .book-container {
+      width: 360px;
+      height: 600px;
+      box-shadow: 0 12px 32px rgba(165, 80, 220, 0.17), 0 0 0 10px #fff, 0 0 0 16px #e6e6fa;
+      border-radius: 28px;
+      background: #fff;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .page {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0; left: 0;
+      background: rgba(255,255,255,0.97);
+      padding: 44px 26px 36px 26px;
+      box-sizing: border-box;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 1;
+      transition: opacity 0.6s;
+    }
+    .page.active {
+      display: flex;
+      z-index: 10;
+      animation: fadein 0.9s;
+    }
+    @keyframes fadein {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+    .cover {
+      background: linear-gradient(140deg, #e0c3fc 0%, #8ec5fc 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 45px;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      left: 0; top: 0;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .cover:not(.active) {
+      z-index: 1;
+    }
+    .cover .circle-img {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 7px solid #fff;
+      box-shadow: 0 4px 20px #b47aff55;
+      margin-bottom: 22px;
+      background: #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .animated-heart {
+      width: 110px;
+      height: 100px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      animation: pulse 1.3s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1);}
+      50% { transform: scale(1.17);}
+      100% { transform: scale(1);}
+    }
+    .animated-heart svg {
+      width: 100px;
+      height: 90px;
+      display: block;
+    }
+    .animated-heart .shine {
+      position: absolute;
+      top: 20px;
+      left: 48px;
+      width: 16px;
+      height: 16px;
+      background: radial-gradient(ellipse at center, #fff8 30%, #fff1 80%, transparent 100%);
+      border-radius: 50%;
+      opacity: 0.9;
+      filter: blur(1px);
+      animation: shine-move 1.3s infinite;
+    }
+    @keyframes shine-move {
+      0% { left: 48px; top:20px; opacity:.8;}
+      40% { left: 65px; top:15px; opacity:1;}
+      100% { left: 48px; top:20px; opacity:.8;}
+    }
+    .cover-title {
+      font-size: 2.2em;
+      font-weight: bold;
+      color: #a445b2;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 8px #fff6, 0 1px 0 #fff;
+      text-align: center;
+      letter-spacing: 2px;
+      z-index: 2;
+    }
+    .cover-author {
+      font-size: 1.1em;
+      color: #7b6fe6;
+      font-style: italic;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      z-index: 2;
+    }
+    .cover-symbols {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      width: 100%;
+      height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: end;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .cover-symbols .heart {
+      font-size: 2.5em;
+      margin: 0 6px;
+      color: #fd5da8;
+      opacity: 0.77;
+      animation: floatHeart 2.7s infinite;
+    }
+    .cover-symbols .heart:nth-child(2) { color: #f8b0d0; font-size: 2em; opacity: 0.7; animation-delay: .7s;}
+    .cover-symbols .heart:nth-child(3) { color: #a445b2; font-size: 2.2em; opacity: 0.88; animation-delay: 1.3s;}
+    @keyframes floatHeart {
+      0% { transform: translateY(0);}
+      50% { transform: translateY(-18px);}
+      100% { transform: translateY(0);}
+    }
+    /* Yurak yomgʻiri animatsiyasi */
+    .hearts-rain, .hearts-rain-page {
+      pointer-events: none;
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .hearts-rain .heart, .hearts-rain-page .heart {
+      position: absolute;
+      color: #fd5da8;
+      opacity: .45;
+      font-size: 1.6em;
+      animation: heartRain 6s linear infinite;
+    }
+    .hearts-rain .heart:nth-child(2), .hearts-rain-page .heart:nth-child(2) { left: 14%; animation-delay:1.5s;}
+    .hearts-rain .heart:nth-child(3), .hearts-rain-page .heart:nth-child(3) { left: 38%; color:#f8b0d0; animation-delay:2.5s;}
+    .hearts-rain .heart:nth-child(4), .hearts-rain-page .heart:nth-child(4) { left: 62%; color:#a445b2; animation-delay:3.5s;}
+    .hearts-rain .heart:nth-child(5), .hearts-rain-page .heart:nth-child(5) { left: 80%; color:#ff99b3; animation-delay:4.2s;}
+    .hearts-rain .heart, .hearts-rain-page .heart { top: -10%; }
+    @keyframes heartRain {
+      0% { top: -10%; opacity: .7;}
+      60% {opacity: .55;}
+      100% { top: 105%; opacity: .15;}
+    }
+    .next-btn, .prev-btn {
+      background: #fd5da8;
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      font-size: 1em;
+      padding: 12px 30px;
+      margin: 0 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #fd5da822;
+      transition: background 0.22s;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .next-btn:hover, .prev-btn:hover {
+      background: #a445b2;
+    }
+    .nav-btns {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 22px;
+      z-index: 2;
+    }
+    .page-count {
+      position: absolute;
+      bottom: 17px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.04em;
+      color: #b1a8e9;
+      letter-spacing: 2px;
+      z-index: 2;
+    }
+    .page h2 {
+      color: #a445b2;
+      margin-bottom: 10px;
+      font-size: 1.18em;
+      letter-spacing: 1px;
+      margin-top: 0;
+    }
+    .page p {
+      font-size: 1.09em;
+      color: #444;
+      letter-spacing: .3px;
+      line-height: 1.8em;
+      min-height: 280px;
+      text-shadow: 0 1px 0 #fff5;
+    }
+    .page::after {
+      content: "";
+      display: block;
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 22px;
+      background: linear-gradient(90deg, #fff0 60%, #f8e6fa 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .cover::after {
+      content: "";
+      display: block;
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 22px;
+      background: linear-gradient(90deg, #fff0 60%, #e9d6fa 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="book-container">
+    <!-- Yurak yomgʻiri muqova uchun -->
+    <div class="hearts-rain">
+      <span class="heart" style="left:2%;">&#10084;</span>
+      <span class="heart">&#10084;</span>
+      <span class="heart">&#10084;</span>
+      <span class="heart">&#10084;</span>
+      <span class="heart">&#10084;</span>
+    </div>
+    <!-- Muqova -->
+    <div class="page cover active">
+      <div class="circle-img">
+        <!-- Animatsion yurak -->
+        <div class="animated-heart">
+          <svg viewBox="0 0 100 90" fill="none">
+            <path d="M50 80 Q20 60 20 35 Q20 15 50 25 Q80 15 80 35 Q80 60 50 80 Z"
+              fill="#fd5da8"
+              stroke="#a445b2"
+              stroke-width="3"/>
+            <path d="M50 80 Q32 63 28 45" fill="none" stroke="#fff" stroke-width="2" opacity="0.13"/>
+            <ellipse cx="64" cy="38" rx="13" ry="11" fill="#fff" opacity="0.12"/>
+          </svg>
+          <div class="shine"></div>
+        </div>
+      </div>
+      <div class="cover-title">Pokizamga Bagʻishlov</div>
+      <div class="cover-author">Muallif: Norbek</div>
+      <div class="cover-symbols">
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+      </div>
+      <div class="nav-btns">
+        <button class="next-btn" onclick="nextPage()">Keyingi &rarr;</button>
+      </div>
+      <div class="page-count">Muqova</div>
+    </div>
+    <!-- Sahifa 1 -->
+    <div class="page">
+      <div class="hearts-rain-page">
+        <span class="heart" style="left:2%;">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+      </div>
+      <div>
+        <h2>1-bet</h2>
+        <p>
+          Salom gulim, muhabbatga tashna yigitning bir qisqa gapi bor senda😚<br>
+          undan avval iltimos qilib soʻrardim qoʻlingni yuraginga bos va meni his qil 🫀<br>
+          Qalbingdagi yomon hayollarni chiqarib tashla u ikkimizga ham zararli va keraksiz🤗<br>
+          Tayyor boʻlsang men boshladim<br>
+        </p>
+      </div>
+      <div class="nav-btns">
+        <button class="prev-btn" onclick="prevPage()">&larr; Oldingi</button>
+        <button class="next-btn" onclick="nextPage()">Keyingi &rarr;</button>
+      </div>
+      <div class="page-count">1/6</div>
+    </div>
+    <!-- Sahifa 2 -->
+    <div class="page">
+      <div class="hearts-rain-page">
+        <span class="heart" style="left:2%;">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+      </div>
+      <div>
+        <h2>2-bet</h2>
+        <p>
+          Yoshligimdan senga nisbatan boshqacha hissiyot his qilganman buni bilasan.Doim patoʻlaklarga devollarga seni ismingni qoʻllarimni harakatlantirib yozardim, bu narsaga oʻrganib ham qolgandim😁 bu narsa menga yoqardi😚<br>
+          oʻylaymanki senda ham menga nisbatan yoshlikdan hissiyot boʻlgan🤗<br>
+        </p>
+      </div>
+      <div class="nav-btns">
+        <button class="prev-btn" onclick="prevPage()">&larr; Oldingi</button>
+        <button class="next-btn" onclick="nextPage()">Keyingi &rarr;</button>
+      </div>
+      <div class="page-count">2/6</div>
+    </div>
+    <!-- Sahifa 3 -->
+    <div class="page">
+      <div class="hearts-rain-page">
+        <span class="heart" style="left:2%;">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+      </div>
+      <div>
+        <h2>3-bet</h2>
+        <p>
+          Hoʻsh menga aytchi yoshlikdan bir birimizga nisbatan paydo boʻlgan sevgini qanday qilib tugatishimiz mumkin😒<br>
+          Oradan vaqt oʻtdi va menga kutilmagan eng goʻzal imkoniyat berildi, Pokizada koʻngling bor boʻlsa ayt deyishdi🤗, men toʻgʻrisini aytdim va senga varaqchada kichik smile berdim😚 bunaqa"🙂"😁 
+      </div>
+      <div class="nav-btns">
+        <button class="prev-btn" onclick="prevPage()">&larr; Oldingi</button>
+        <button class="next-btn" onclick="nextPage()">Keyingi &rarr;</button>
+      </div>
+      <div class="page-count">3/6</div>
+    </div>
+    <!-- Sahifa 4 -->
+    <div class="page">
+      <div class="hearts-rain-page">
+        <span class="heart" style="left:2%;">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+      </div>
+      <div>
+        <h2>4-bet</h2>
+        <p>
+          Bu ishim uzoq davom etdi xatto smile orqali bir necha kun davomida sevishimni yetkazganim ham esimda😁 oʻshanda sizlardim opshi😁<br>
+          Oylar bir birini quvib oʻtdi, sevishingni birinchi aytgan kuning haligacha esimda😁😚
+      </div>
+      <div class="nav-btns">
+        <button class="prev-btn" onclick="prevPage()">&larr; Oldingi</button>
+        <button class="next-btn" onclick="nextPage()">Keyingi &rarr;</button>
+      </div>
+      <div class="page-count">4/6</div>
+    </div>
+    <!-- Sahifa 5 -->
+    <div class="page">
+      <div class="hearts-rain-page">
+        <span class="heart" style="left:2%;">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+      </div>
+      <div>
+        <h2>5-bet</h2>
+        <p>
+          Algebra darsi boshlanishi kerak edi, biz yaqinda maktabga yashirincha kirgan derazaning yonida edik va elanib iltimos qilib sevishingni eshitgandim😚🤗, oʻsha kungi aytgan sevishingi qanday kuchli his qilgan boʻlsam hozirgilarini ham shunaqa ajoyib his qilaman jonim😚<br>
+          Bu narsalarni qanday unutmoqchisan sevgilim🫀<br>
+          </p>
+      </div>
+      <div class="nav-btns">
+        <button class="prev-btn" onclick="prevPage()">&larr; Oldingi</button>
+        <button class="next-btn" onclick="nextPage()">Keyingi &rarr;</button>
+      </div>
+      <div class="page-count">5/6</div>
+    </div>
+    <!-- Sahifa 6 -->
+    <div class="page">
+      <div class="hearts-rain-page">
+        <span class="heart" style="left:2%;">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+        <span class="heart">&#10084;</span>
+      </div>
+      <div>
+        <h2>6-bet</h2>
+        <p>
+          Gulim kel yarashaylik senga muhtojman jonim har bir soniya senga muhtojman😔🫀<br>
+          instagramdagi ovozli xabarlarda hammasini tushuntirdim jonim, agar yana yomon muomila qilsam ket lekin hozir ketma jonim🥺<br>
+          Qaytib kel iltimos, niyatlarimizdan vos kechma 🫀🤗. Men yetarlicha dars oldim.<br>
+          Qayt jonim seni jondan ortiq sevuvchi menga qayt...🫀<br>
+        </p>
+      </div>
+      <div class="nav-btns">
+        <button class="prev-btn" onclick="prevPage()">&larr; Oldingi</button>
+      </div>
+      <div class="page-count">6/6</div>
+    </div>
+  </div>
+  <script>
+    let currentPage = 0;
+    const pages = document.querySelectorAll('.book-container .page');
+    function showPage(idx) {
+      pages.forEach((p, i) => {
+        p.classList.toggle('active', i === idx);
+        // har bir sahifa z-indexini tartiblash
+        if (p.classList.contains('cover')) {
+          p.style.zIndex = i === idx ? 10 : 1;
+        } else {
+          p.style.zIndex = i === idx ? 10 : 2;
+        }
+      });
+      currentPage = idx;
+    }
+    function nextPage() {
+      if (currentPage < pages.length - 1) showPage(currentPage + 1);
+    }
+    function prevPage() {
+      if (currentPage > 0) showPage(currentPage - 1);
+    }
+    showPage(0);
+  </script>
+</body>
+</html>
